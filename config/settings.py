@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from config.config_loader import load_config
-from config.database import normalize_database_url
+from config.database_url import normalize_database_url
 
 
 @dataclass(frozen=True)

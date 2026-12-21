@@ -1,9 +1,22 @@
-"""Data-access layer.
+"""Public domain contracts; SQLAlchemy construction is loaded on demand."""
 
-Repositories stage changes on a SQLAlchemy session and never commit it.
-repositories.seed loads the facility snapshot.
-"""
+from repositories.contracts import Page, Repositories
 
-from repositories.factory import Repositories, build_repositories
 
-__all__ = ["Repositories", "build_repositories"]
+def __getattr__(name: str):
+    # Importing repositories.contracts must not import SQLAlchemy indirectly.
+    if name == "build_repositories":
+        from repositories.factory import build_repositories
+
+        return build_repositories
+    if name in {"DomainMapper", "DomainRepositoryFacade", "build_domain_repositories"}:
+        from repositories import domain_mapping
+
+        return getattr(domain_mapping, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "Page", "Repositories", "build_repositories", "DomainMapper",
+    "DomainRepositoryFacade", "build_domain_repositories",
+]

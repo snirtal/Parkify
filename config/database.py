@@ -7,13 +7,14 @@ connection string always comes from the environment.
 from __future__ import annotations
 
 import logging
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from flask import Flask, g
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
+
+from config.database_url import normalize_database_url
 
 logger = logging.getLogger("parkify.database")
 
@@ -24,23 +25,6 @@ class DatabaseConnectionError(RuntimeError):
 
 class DatabaseNotConfiguredError(RuntimeError):
     """Raised when a database session is requested without DATABASE_URL."""
-
-
-def normalize_database_url(url: str) -> str:
-    """Use the psycopg v3 driver and require SSL unless the URL already sets it."""
-    cleaned = url.strip()
-    if not cleaned:
-        return ""
-
-    if cleaned.startswith("postgres://"):
-        cleaned = "postgresql://" + cleaned[len("postgres://") :]
-    if cleaned.startswith("postgresql://"):
-        cleaned = "postgresql+psycopg://" + cleaned[len("postgresql://") :]
-
-    parts = urlsplit(cleaned)
-    query = dict(parse_qsl(parts.query, keep_blank_values=True))
-    query.setdefault("sslmode", "require")
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
 
 def create_db_engine(database_url: str) -> Engine:

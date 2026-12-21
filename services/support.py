@@ -5,13 +5,15 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Protocol, TypeVar
+from typing import Protocol, TypeVar
 from uuid import uuid4
 
-from models.orm import Facility, Vehicle
+from domain.entities import Facility, Vehicle
 
+from repositories.contracts import Repositories
 from repositories.exceptions import RepositoryConflict
 from services.exceptions import ConflictError, ConstraintConflict, NotFoundError, ValidationError
+from services.unit_of_work import UnitOfWork, UnitOfWorkFactory
 
 T = TypeVar("T")
 logger = logging.getLogger("parkify.service")
@@ -52,7 +54,7 @@ def default_id(prefix: str) -> str:
     return f"{prefix}-{uuid4().hex[:12]}"
 
 
-def run_in_transaction(uow_factory: Callable[[], Any], work: Callable[[Any], T]) -> T:
+def run_in_transaction(uow_factory: UnitOfWorkFactory, work: Callable[[UnitOfWork], T]) -> T:
     """Run one business operation and commit it, or roll it back on failure."""
     with uow_factory() as uow:
         try:
@@ -77,7 +79,7 @@ def run_in_transaction(uow_factory: Callable[[], Any], work: Callable[[Any], T])
             raise
 
 
-def require_facility(repos, facility_id: str) -> Facility:
+def require_facility(repos: Repositories, facility_id: str) -> Facility:
     facility = repos.facilities.get(facility_id)
     if facility is None:
         raise NotFoundError("Facility was not found.")

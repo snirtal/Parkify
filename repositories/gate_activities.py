@@ -2,38 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import datetime
-from typing import Protocol
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from models.orm import GateActivity, ParkingSpot
 from repositories.base import Page, SqlAlchemyCrudRepository, _guarded, _validate_page
-
-
-class GateActivityRepository(Protocol):
-    def get(self, entity_id: str) -> GateActivity | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[GateActivity]: ...
-
-    def add(self, entity: GateActivity) -> GateActivity: ...
-
-    def delete(self, entity: GateActivity) -> None: ...
-
-    def list_page(
-        self,
-        *,
-        spot_id: str | None = None,
-        vehicle_id: str | None = None,
-        direction: str | None = None,
-        status: str | None = None,
-        occurred_from: datetime | None = None,
-        occurred_to: datetime | None = None,
-        limit: int = 20,
-        offset: int = 0,
-    ) -> Page[GateActivity]: ...
+from repositories.contracts import GateActivityRepository
 
 
 class SqlAlchemyGateActivityRepository(SqlAlchemyCrudRepository[GateActivity]):

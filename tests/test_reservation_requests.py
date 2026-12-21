@@ -13,7 +13,7 @@ from models.orm import Facility, Floor, ParkingSpot, ParkingZone, User
 from services.exceptions import ConflictError
 from services.factory import build_services
 from services.support import FixedClock, default_id
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 from tests.http_auth import operator_client
 
 START = "2026-11-25T15:00:00"

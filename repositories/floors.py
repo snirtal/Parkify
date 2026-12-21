@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Protocol
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from models.orm import Floor
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class FloorRepository(Protocol):
-    def get(self, entity_id: str) -> Floor | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[Floor]: ...
-
-    def add(self, entity: Floor) -> Floor: ...
-
-    def delete(self, entity: Floor) -> None: ...
-
-    def list_for_facility(self, facility_id: str) -> Sequence[Floor]: ...
-
-    def get_by_code(self, facility_id: str, code: str) -> Floor | None: ...
+from repositories.contracts import FloorRepository
 
 
 class SqlAlchemyFloorRepository(SqlAlchemyCrudRepository[Floor]):

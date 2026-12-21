@@ -9,13 +9,13 @@ close the facility from that text.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from decimal import Decimal
 
 from services.exceptions import ValidationError
 from services.pricing import quantize_money
 from services.results import FacilitySettingsUpdate, FacilitySettingsView
 from services.support import require_facility, require_settings, run_in_transaction
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.settings")
 
@@ -23,7 +23,7 @@ logger = logging.getLogger("parkify.service.settings")
 class SettingsService:
     """Read and update the facility profile, prices, and alert toggles."""
 
-    def __init__(self, uow_factory: Callable) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory) -> None:
         self._uow_factory = uow_factory
 
     def get_settings(self, facility_id: str) -> FacilitySettingsView:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 
 from services.exceptions import ValidationError
 from services.parking import load_occupancy
@@ -11,6 +10,7 @@ from services.pricing import PricingService
 from services.results import DashboardSnapshot, gate_event_view
 from services.rules import HIGH_OCCUPANCY_THRESHOLD
 from services.support import Clock, run_in_transaction
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.dashboard")
 
@@ -18,7 +18,7 @@ logger = logging.getLogger("parkify.service.dashboard")
 class DashboardService:
     """Facility summary used by the dashboard and analytics header."""
 
-    def __init__(self, uow_factory: Callable, clock: Clock) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None:
         self._uow_factory = uow_factory
         self._clock = clock
         self._pricing = PricingService()

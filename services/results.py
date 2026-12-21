@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from models.orm import GateActivity, ParkingSession, Reservation
+from domain.entities import GateActivity, ParkingSession, Reservation
 
 
 @dataclass(frozen=True)

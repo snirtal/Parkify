@@ -18,7 +18,13 @@ React, TypeScript, Vite, Three.js, Nginx, Python, Flask, SQLAlchemy, Alembic, JW
 
 ## Architecture
 
-Frontend → Controller → Service → Repository → PostgreSQL
+```mermaid
+flowchart LR
+  Frontend --> Controller --> Service --> Repository --> PostgreSQL
+  Simulator --> Controller
+```
+
+Controllers handle HTTP and permissions; services own business rules and transactions; repositories own SQLAlchemy queries. Injected unit-of-work factories and repository interfaces isolate data access. Replacing PostgreSQL would still require new persistence models, migrations, and transaction/locking behavior.
 
 ## Quickstart
 
@@ -62,14 +68,15 @@ curl -s -b /tmp/parkify.cookies \
 
 ## Tests
 
-Frontend tests need Node.js. Database tests need `TEST_DATABASE_URL` set to a PostgreSQL database other than `DATABASE_URL` and `MIGRATION_DATABASE_URL`. The `.env.example` placeholders skip those tests.
+Backend tests use an isolated, temporary PostgreSQL container; no `.env` or Neon account is needed. The configured test database enables integration tests. Frontend tests require Node.js.
 
 ```bash
 cd frontend && npm ci && npm test
 ```
 
 ```bash
-docker compose --profile test run --rm --no-deps -T --build backend-test
+docker compose -f compose.test.yaml run --build --rm backend-test -q -rs
+docker compose -f compose.test.yaml down -v
 ```
 
 ## Future Improvements

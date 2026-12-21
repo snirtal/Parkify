@@ -2,58 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from decimal import Decimal
-from typing import Protocol
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from models.orm import Facility, FacilitySettings, Floor
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class FacilityRepository(Protocol):
-    """Facility lookup. Settings and floors are loaded with the facility."""
-
-    def get(self, entity_id: str) -> Facility | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[Facility]: ...
-
-    def add(self, entity: Facility) -> Facility: ...
-
-    def delete(self, entity: Facility) -> None: ...
-
-    def get_with_children(self, facility_id: str) -> Facility | None: ...
-
-
-class FacilitySettingsRepository(Protocol):
-    """Retrieval and field updates for one facility's settings row."""
-
-    def get(self, entity_id: str) -> FacilitySettings | None: ...
-
-    def list(
-        self, *, limit: int | None = None, offset: int = 0
-    ) -> Sequence[FacilitySettings]: ...
-
-    def add(self, entity: FacilitySettings) -> FacilitySettings: ...
-
-    def delete(self, entity: FacilitySettings) -> None: ...
-
-    def get_for_facility(self, facility_id: str) -> FacilitySettings | None: ...
-
-    def apply_changes(
-        self,
-        settings: FacilitySettings,
-        *,
-        hourly_rate: Decimal | None = None,
-        daily_max_rate: Decimal | None = None,
-        grace_period_minutes: int | None = None,
-        ev_surcharge: Decimal | None = None,
-        high_occupancy_alert: bool | None = None,
-        reservation_overstay_alert: bool | None = None,
-        space_fault_alert: bool | None = None,
-    ) -> FacilitySettings: ...
+from repositories.contracts import FacilityRepository, FacilitySettingsRepository
 
 
 class SqlAlchemyFacilityRepository(SqlAlchemyCrudRepository[Facility]):

@@ -9,10 +9,9 @@ leave the lot unchanged.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import datetime
 
-from models.orm import ReservationRequest, Vehicle
+from domain.entities import ReservationRequest, Vehicle
 
 from services.exceptions import ConflictError, NotFoundError, ValidationError
 from services.reservations import ReservationService, _require_window
@@ -27,6 +26,7 @@ from services.support import (
     require_facility,
     run_in_transaction,
 )
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.reservation_requests")
 MIN_DURATION_MINUTES = 15
@@ -38,7 +38,7 @@ class ReservationRequestService:
 
     def __init__(
         self,
-        uow_factory: Callable,
+        uow_factory: UnitOfWorkFactory,
         clock: Clock,
         ids: IdFactory,
         reservations: ReservationService,

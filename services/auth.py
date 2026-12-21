@@ -10,17 +10,17 @@ import logging
 import secrets
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from models.orm import AuthSession
+from domain.entities import AuthSession
 from services.exceptions import AuthenticationError, InactiveAccountError, RateLimitError
 from services.passwords import PasswordHasherProtocol
 from services.results import UserAccount
 from services.support import run_in_transaction
 from services.tokens import TokenService
 from services.users import _account, _email
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.auth")
 INVALID_CREDENTIALS = "The email or password is incorrect."
@@ -75,7 +75,7 @@ class AuthService:
 
     def __init__(
         self,
-        uow_factory: Callable,
+        uow_factory: UnitOfWorkFactory,
         passwords: PasswordHasherProtocol,
         tokens: TokenService,
         rate_limiter: LoginRateLimiter,

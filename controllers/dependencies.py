@@ -5,7 +5,7 @@ from __future__ import annotations
 from flask import current_app
 
 from services.factory import build_services
-from services.unit_of_work import unit_of_work_factory
+from repositories.unit_of_work import unit_of_work_factory
 from utils.errors import AppError
 
 

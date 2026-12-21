@@ -111,10 +111,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .top-nav__logout {
+  flex-shrink: 0;
   height: 42px;
   padding: 0 14px;
   border-radius: 13px;
@@ -146,6 +148,7 @@
 .top-nav__location {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: 9px;
   height: 44px;
   padding: 0 15px;
@@ -189,10 +192,12 @@
 
 .top-nav__alert-wrap {
   position: relative;
+  flex-shrink: 0;
 }
 
 .top-nav__icon-btn {
   position: relative;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -307,8 +312,19 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 560px) {
   .top-nav__location {
     display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .top-nav__brand-copy {
+    display: none;
+  }
+
+  .top-nav__left,
+  .top-nav__right {
+    gap: 8px;
   }
 }

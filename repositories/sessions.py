@@ -6,39 +6,14 @@ and stages those rows.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import datetime
-from typing import Protocol
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from models.orm import ParkingSession
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class ParkingSessionRepository(Protocol):
-    def get(self, entity_id: str) -> ParkingSession | None: ...
-
-    def list(
-        self, *, limit: int | None = None, offset: int = 0
-    ) -> Sequence[ParkingSession]: ...
-
-    def add(self, entity: ParkingSession) -> ParkingSession: ...
-
-    def delete(self, entity: ParkingSession) -> None: ...
-
-    def list_active(self) -> Sequence[ParkingSession]: ...
-
-    def get_active_for_spot(self, spot_id: str) -> ParkingSession | None: ...
-
-    def list_for_spot(self, spot_id: str) -> Sequence[ParkingSession]: ...
-
-    def list_for_vehicle(self, vehicle_id: str) -> Sequence[ParkingSession]: ...
-
-    def list_overlapping_interval(
-        self, start: datetime, end: datetime
-    ) -> Sequence[ParkingSession]: ...
+from repositories.contracts import ParkingSessionRepository
 
 
 def _with_parties(statement):

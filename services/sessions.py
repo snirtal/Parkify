@@ -8,10 +8,9 @@ stored, and the exit gate event is written in that same transaction.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import datetime
 
-from models.orm import GateActivity, ParkingSession, Vehicle
+from domain.entities import GateActivity, ParkingSession, Vehicle
 
 from services.exceptions import ConflictError, NotFoundError, ValidationError
 from services.pricing import PricingService
@@ -32,6 +31,7 @@ from services.support import (
     require_settings,
     run_in_transaction,
 )
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.sessions")
 
@@ -41,7 +41,7 @@ class ParkingSessionService:
 
     def __init__(
         self,
-        uow_factory: Callable,
+        uow_factory: UnitOfWorkFactory,
         clock: Clock,
         ids: IdFactory,
         pricing: PricingService,

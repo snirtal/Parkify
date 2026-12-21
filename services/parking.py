@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import datetime
 
-from models.orm import FacilitySettings, ParkingSession, Reservation
+from domain.entities import FacilitySettings, ParkingSession, Reservation
 
 from services.exceptions import NotFoundError
 from services.pricing import PricingService
@@ -26,6 +25,7 @@ from services.rules import (
     occupancy_percentage,
 )
 from services.support import Clock, facility_moment, require_facility, require_settings, run_in_transaction
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.parking")
 
@@ -33,7 +33,7 @@ logger = logging.getLogger("parkify.service.parking")
 class ParkingService:
     """Search spots and summarize availability for a facility, floor, or zone."""
 
-    def __init__(self, uow_factory: Callable, clock: Clock) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None:
         self._uow_factory = uow_factory
         self._clock = clock
         self._pricing = PricingService()

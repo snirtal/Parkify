@@ -6,44 +6,17 @@ Repositories never commit or roll back. The caller owns the transaction.
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
-from dataclasses import dataclass
 from functools import wraps
-from typing import Generic, Protocol, TypeVar
+from typing import Generic, TypeVar
 
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from repositories.contracts import CrudRepository, Page
 from repositories.exceptions import RepositoryConflict, RepositoryError
 
 T = TypeVar("T")
-
-
-@dataclass(frozen=True)
-class Page(Generic[T]):
-    """One page of a filtered query."""
-
-    items: list[T]
-    total: int
-    limit: int
-    offset: int
-
-
-class CrudRepository(Protocol[T]):
-    """Operations shared by every entity repository."""
-
-    def get(self, entity_id: str) -> T | None:
-        """Return the row with this primary key, or None."""
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[T]:
-        """Return rows ordered by primary key."""
-
-    def add(self, entity: T) -> T:
-        """Stage an insert or update. Does not commit."""
-
-    def delete(self, entity: T) -> None:
-        """Stage a delete. Does not commit."""
 
 
 def _guarded(operation: str):

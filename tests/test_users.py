@@ -11,13 +11,14 @@ import pytest
 from sqlalchemy import inspect, select
 
 from config.settings import _bounded_int, get_settings
+from domain.entities import User as DomainUser
 from models.orm import User
 from scripts.create_user import build_parser, execute, read_password, success_message
 from services.exceptions import ConflictError, ValidationError
 from services.passwords import Argon2PasswordHasher
 from services.results import UserAccount
 from services.support import default_id
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 from services.users import UserService
 
 PASSWORD = "correct-horse-battery"
@@ -25,12 +26,12 @@ PASSWORD = "correct-horse-battery"
 
 class _Users:
     def __init__(self) -> None:
-        self.by_email: dict[str, User] = {}
+        self.by_email: dict[str, DomainUser] = {}
 
-    def get_by_email(self, email: str) -> User | None:
+    def get_by_email(self, email: str) -> DomainUser | None:
         return self.by_email.get(email)
 
-    def add(self, user: User) -> User:
+    def add(self, user: DomainUser) -> DomainUser:
         self.by_email[user.email] = user
         return user
 

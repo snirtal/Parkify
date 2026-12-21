@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py alembic.ini ./
 COPY config ./config
 COPY controllers ./controllers
+COPY domain ./domain
 COPY models ./models
 COPY repositories ./repositories
 COPY services ./services
@@ -38,6 +39,8 @@ USER root
 COPY requirements-dev.txt .
 RUN pip install --no-cache-dir -r requirements-dev.txt
 COPY tests ./tests
+COPY scripts ./scripts
+COPY docker/demo/init_demo.py ./docker/demo/init_demo.py
 RUN chown -R parkify:parkify /app
 USER parkify
 

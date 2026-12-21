@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../components/dashboard/DailyOccupancyChart.css'
 import '../components/dashboard/GateActivityTable.css'
@@ -60,6 +60,21 @@ export function ReservationsPage() {
   const [formMode, setFormMode] = useState<'closed' | 'create' | 'edit'>('closed')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const plateRef = useRef<HTMLInputElement>(null)
+  const revealCreateForm = useRef(false)
+
+  useLayoutEffect(() => {
+    if (!revealCreateForm.current || !formRef.current) return
+    revealCreateForm.current = false
+    // Measure the rendered header, including its responsive height.
+    const headerHeight = document.querySelector('.top-nav')?.getBoundingClientRect().height ?? 0
+    window.scrollTo({
+      top: window.scrollY + formRef.current.getBoundingClientRect().top - headerHeight - 16,
+      behavior: 'instant',
+    })
+    plateRef.current?.focus({ preventScroll: true })
+  })
 
   const defaultOpenBay =
     dataset.bays.find((b) => b.status === 'available')?.code ?? 'P-202'
@@ -83,6 +98,8 @@ export function ReservationsPage() {
   const deckP1Bays = dataset.bays.filter((b) => b.deck === 'P1')
 
   const handleOpenCreate = () => {
+    // A fresh draft also renders when the create form is already open.
+    revealCreateForm.current = true
     const firstAvailable =
       dataset.bays.find((b) => b.status === 'available')?.code ?? 'P-202'
     setEditingId(null)
@@ -202,7 +219,7 @@ export function ReservationsPage() {
       />
 
       {canManage && formMode !== 'closed' && (
-        <form className="reservations__form" onSubmit={handleSubmit} noValidate>
+        <form ref={formRef} className="reservations__form" onSubmit={handleSubmit} noValidate>
           <div className="reservations__form-head">
             <h3 className="reservations__form-title">
               {formMode === 'edit' ? 'Edit Reservation' : 'New Reservation'}
@@ -224,6 +241,7 @@ export function ReservationsPage() {
               </label>
               <input
                 id="res-plate"
+                ref={plateRef}
                 type="text"
                 className="reservations__input"
                 maxLength={12}

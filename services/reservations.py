@@ -8,10 +8,9 @@ check at the same time. Cancelled rows do not occupy a spot.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import datetime
 
-from models.orm import Reservation
+from domain.entities import Reservation, Vehicle
 
 from services.exceptions import ConflictError, NotFoundError, ValidationError
 from services.results import ReservationView, reservation_view
@@ -30,6 +29,7 @@ from services.support import (
     require_facility,
     run_in_transaction,
 )
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.reservations")
 OPEN_STATUSES = frozenset({"Active", "Scheduled"})
@@ -38,7 +38,7 @@ OPEN_STATUSES = frozenset({"Active", "Scheduled"})
 class ReservationService:
     """Create, update, cancel, and read reservations for one facility."""
 
-    def __init__(self, uow_factory: Callable, clock: Clock, ids: IdFactory) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock, ids: IdFactory) -> None:
         self._uow_factory = uow_factory
         self._clock = clock
         self._ids = ids
@@ -383,8 +383,6 @@ class ReservationService:
         else:
             target = None
         if target is None:
-            from models.orm import Vehicle
-
             created = repos.vehicles.add(
                 Vehicle(id=self._ids("veh"), plate_number=plate, driver_name=driver_name)
             )

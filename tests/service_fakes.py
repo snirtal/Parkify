@@ -6,23 +6,37 @@ back to the state captured when the unit of work opened.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import datetime
 
-from repositories.base import Page
+from repositories.contracts import Page
 from services.exceptions import ConstraintConflict
 
 
-def _snapshot(entity) -> dict:
-    return {
-        key: value
-        for key, value in entity.__dict__.items()
-        if not key.startswith("_sa_")
-    }
+def _entity_graph(roots):
+    """Visit related objects too, retaining their identity across rollback."""
+    seen = set()
+    entities = []
 
+    def visit(value):
+        if id(value) in seen:
+            return
+        seen.add(id(value))
+        if isinstance(value, dict):
+            for key, item in value.items():
+                visit(key)
+                visit(item)
+        elif isinstance(value, (list, tuple, set, frozenset)):
+            for item in value:
+                visit(item)
+        elif hasattr(value, "__dict__"):
+            entities.append(value)
+            for item in vars(value).values():
+                visit(item)
 
-def _restore(entity, data: dict) -> None:
-    for key, value in data.items():
-        setattr(entity, key, value)
+    for root in roots:
+        visit(root)
+    return entities
 
 
 class _Rows:
@@ -53,42 +67,37 @@ class MemoryRepositories:
         self._settings_by_facility: dict[str, object] = {}
 
     def mark(self) -> dict:
+        rows = {
+            name: dict(value.by_id)
+            for name, value in vars(self).items()
+            if isinstance(value, _Rows)
+        }
+        entities = _entity_graph(
+            entity for values in rows.values() for entity in values.values()
+        )
+        # Copy mutable containers, but never clone a related domain object.
+        memo = {id(entity): entity for entity in entities}
         return {
-            "facilities": {key: _snapshot(value) for key, value in self.facilities.by_id.items()},
-            "settings": {key: _snapshot(value) for key, value in self.settings.by_id.items()},
-            "spots": {key: _snapshot(value) for key, value in self.spots.by_id.items()},
-            "vehicles": {key: _snapshot(value) for key, value in self.vehicles.by_id.items()},
-            "sessions": {key: _snapshot(value) for key, value in self.sessions.by_id.items()},
-            "reservations": {key: _snapshot(value) for key, value in self.reservations.by_id.items()},
-            "gate_activities": {
-                key: _snapshot(value) for key, value in self.gate_activities.by_id.items()
-            },
+            "rows": rows,
+            "entities": [
+                (entity, deepcopy(vars(entity), memo)) for entity in entities
+            ],
             "settings_by_facility": dict(self._settings_by_facility),
         }
 
     def revert(self, mark: dict) -> None:
-        mapping = {
-            "facilities": self.facilities,
-            "settings": self.settings,
-            "spots": self.spots,
-            "vehicles": self.vehicles,
-            "sessions": self.sessions,
-            "reservations": self.reservations,
-            "gate_activities": self.gate_activities,
-        }
-        for name, rows in mapping.items():
-            snapshot = mark[name]
-            for entity_id in list(rows.by_id):
-                if entity_id not in snapshot:
-                    del rows.by_id[entity_id]
-            for entity_id, data in snapshot.items():
-                if entity_id in rows.by_id:
-                    _restore(rows.by_id[entity_id], data)
-        self._settings_by_facility = {
-            key: self.settings.by_id[value.id]
-            for key, value in mark["settings_by_facility"].items()
-            if value.id in self.settings.by_id
-        }
+        memo = {id(entity): entity for entity, _data in mark["entities"]}
+        for entity, data in mark["entities"]:
+            restored = deepcopy(data, memo)
+            for key in set(vars(entity)) - set(restored):
+                delattr(entity, key)
+            for key, value in restored.items():
+                setattr(entity, key, value)
+        for name, snapshot in mark["rows"].items():
+            rows = getattr(self, name)
+            rows.by_id.clear()
+            rows.by_id.update(snapshot)
+        self._settings_by_facility = dict(mark["settings_by_facility"])
 
     def accept(self) -> None:
         return None

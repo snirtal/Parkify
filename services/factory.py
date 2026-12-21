@@ -18,6 +18,7 @@ from services.support import Clock, FacilityClock, IdFactory, default_id
 from services.auth import AuthService, LoginRateLimiter
 from services.tokens import TokenService
 from services.users import UserService
+from services.unit_of_work import UnitOfWorkFactory
 
 
 @dataclass(frozen=True)
@@ -38,7 +39,7 @@ class Services:
 
 
 def build_services(
-    uow_factory,
+    uow_factory: UnitOfWorkFactory,
     *,
     clock: Clock | None = None,
     ids: IdFactory | None = None,

@@ -8,7 +8,7 @@ from config.settings import get_settings
 from repositories.seed import seed_database
 from services.factory import build_services
 from services.passwords import Argon2PasswordHasher
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 from services.users import UserService
 from services.support import default_id
 

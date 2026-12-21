@@ -8,7 +8,6 @@ the result has no points.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from services.exceptions import ValidationError
@@ -17,6 +16,7 @@ from services.pricing import PricingService
 from services.results import FloorOccupancy, OccupancyPoint, OccupancySeries, ZoneOccupancy
 from services.rules import occupancy_percentage, session_covers_instant
 from services.support import Clock, facility_moment, require_facility, run_in_transaction
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.analytics")
 
@@ -35,7 +35,7 @@ MAX_BUCKETS = 1500
 class AnalyticsService:
     """Occupancy over time and the current floor and zone breakdown."""
 
-    def __init__(self, uow_factory: Callable, clock: Clock) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None:
         self._uow_factory = uow_factory
         self._clock = clock
         self._pricing = PricingService()

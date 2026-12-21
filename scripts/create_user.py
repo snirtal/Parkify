@@ -30,7 +30,7 @@ from services.exceptions import DomainError
 from services.factory import build_services
 from services.passwords import Argon2PasswordHasher
 from services.results import UserAccount
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 from services.users import USER_ROLES, UserService
 from utils.logging_setup import setup_logging
 

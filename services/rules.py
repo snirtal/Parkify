@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
-from models.orm import ParkingSession, ParkingSpot, Reservation
+from domain.entities import ParkingSession, ParkingSpot, Reservation
 
 SPOT_STATUSES = ("available", "occupied", "reserved", "unavailable")
 HIGH_OCCUPANCY_THRESHOLD = Decimal("85.0")

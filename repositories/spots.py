@@ -6,34 +6,12 @@ remain the records that describe how a spot is being used.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Protocol
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from models.orm import Floor, ParkingSpot
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class ParkingSpotRepository(Protocol):
-    def get(self, entity_id: str) -> ParkingSpot | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[ParkingSpot]: ...
-
-    def add(self, entity: ParkingSpot) -> ParkingSpot: ...
-
-    def delete(self, entity: ParkingSpot) -> None: ...
-
-    def get_by_code(self, code: str) -> ParkingSpot | None: ...
-
-    def get_for_update(self, entity_id: str) -> ParkingSpot | None: ...
-
-    def list_for_facility(self, facility_id: str) -> Sequence[ParkingSpot]: ...
-
-    def list_for_floor(self, floor_id: str) -> Sequence[ParkingSpot]: ...
-
-    def list_for_zone(self, zone_id: str) -> Sequence[ParkingSpot]: ...
+from repositories.contracts import ParkingSpotRepository
 
 
 class SqlAlchemyParkingSpotRepository(SqlAlchemyCrudRepository[ParkingSpot]):

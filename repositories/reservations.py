@@ -6,53 +6,14 @@ belongs to a later service.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import datetime
-from typing import Protocol
 
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session, joinedload
 
 from models.orm import Reservation
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class ReservationRepository(Protocol):
-    def get(self, entity_id: str) -> Reservation | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[Reservation]: ...
-
-    def add(self, entity: Reservation) -> Reservation: ...
-
-    def delete(self, entity: Reservation) -> None: ...
-
-    def list_filtered(
-        self,
-        *,
-        status: str | None = None,
-        spot_id: str | None = None,
-        vehicle_id: str | None = None,
-        range_start: datetime | None = None,
-        range_end: datetime | None = None,
-        include_cancelled: bool = True,
-    ) -> Sequence[Reservation]: ...
-
-    def list_overlapping(
-        self,
-        spot_id: str,
-        starts_at: datetime,
-        ends_at: datetime,
-        *,
-        include_cancelled: bool = False,
-    ) -> Sequence[Reservation]: ...
-
-    def list_covering(
-        self,
-        moment: datetime,
-        *,
-        spot_id: str | None = None,
-        vehicle_id: str | None = None,
-    ) -> Sequence[Reservation]: ...
+from repositories.contracts import ReservationRepository
 
 
 def _filtered_statement(

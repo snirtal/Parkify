@@ -11,16 +11,18 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from models.orm import (
+from domain.entities import (
     Facility,
     FacilitySettings,
     Floor,
+    GateActivity,
     ParkingSession,
     ParkingSpot,
     ParkingZone,
     Reservation,
     Vehicle,
 )
+from models.orm import ParkingSpot as OrmParkingSpot
 from repositories.spots import SqlAlchemyParkingSpotRepository
 from services.analytics import OCCUPANCY_SERIES_DEFINITION
 from services.exceptions import ConflictError, ValidationError
@@ -59,7 +61,7 @@ def test_get_for_update_requests_a_row_lock() -> None:
     session.get.return_value = None
     repository = SqlAlchemyParkingSpotRepository(session)
     assert repository.get_for_update("bay-p210") is None
-    session.get.assert_called_once_with(ParkingSpot, "bay-p210", with_for_update=True)
+    session.get.assert_called_once_with(OrmParkingSpot, "bay-p210", with_for_update=True)
 
 
 def test_occupancy_precedence() -> None:
@@ -491,8 +493,6 @@ def _world() -> MemoryRepositories:
     reservation.spot = spots["spot-hold"]
     reservation.vehicle = holder
     store.reservations.add(reservation)
-    from models.orm import GateActivity
-
     activity = GateActivity(
         id="gl-1",
         spot_id="spot-occ",

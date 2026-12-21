@@ -92,7 +92,7 @@ def main() -> int:
     from services.factory import build_services
     from services.passwords import Argon2PasswordHasher
     from services.support import run_in_transaction
-    from services.unit_of_work import SqlAlchemyUnitOfWork
+    from repositories.unit_of_work import SqlAlchemyUnitOfWork
 
     configure_logging()
     try:

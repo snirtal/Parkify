@@ -17,7 +17,7 @@ from repositories.seed import seed_database
 from services.exceptions import ConflictError, ValidationError
 from services.factory import build_services
 from services.results import FacilitySettingsUpdate
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 
 FACILITY_ID = DEFAULT_FACILITY_ID
 

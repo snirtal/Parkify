@@ -27,7 +27,7 @@ from __future__ import annotations
 from datetime import datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
-from models.orm import FacilitySettings, ParkingSpot
+from domain.entities import FacilitySettings, ParkingSpot
 
 from services.exceptions import ValidationError
 from services.results import ParkingQuote

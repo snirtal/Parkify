@@ -2,32 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Protocol
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from models.orm import Reservation, ReservationRequest
 from repositories.base import SqlAlchemyCrudRepository, _guarded
-
-
-class ReservationRequestRepository(Protocol):
-    def get(self, entity_id: str) -> ReservationRequest | None: ...
-
-    def list(self, *, limit: int | None = None, offset: int = 0) -> Sequence[ReservationRequest]: ...
-
-    def add(self, entity: ReservationRequest) -> ReservationRequest: ...
-
-    def delete(self, entity: ReservationRequest) -> None: ...
-
-    def get_for_update(self, entity_id: str) -> ReservationRequest | None: ...
-
-    def list_for_facility(self, facility_id: str) -> Sequence[ReservationRequest]: ...
-
-    def pending_for_vehicle(self, facility_id: str, vehicle_id: str) -> ReservationRequest | None: ...
-
-    def count_pending(self, facility_id: str) -> int: ...
+from repositories.contracts import ReservationRequestRepository
 
 
 def _loaded():

@@ -1,20 +1,6 @@
-"""Parkify data structures."""
+"""Data structures; relational exports are loaded only by persistence callers."""
 
 from models.health import HealthStatus
-from models.orm import (
-    AuthSession,
-    Facility,
-    FacilitySettings,
-    Floor,
-    GateActivity,
-    ParkingSession,
-    ParkingSpot,
-    ParkingZone,
-    Reservation,
-    ReservationRequest,
-    User,
-    Vehicle,
-)
 
 __all__ = [
     "AuthSession",
@@ -31,3 +17,11 @@ __all__ = [
     "User",
     "Vehicle",
 ]
+
+
+def __getattr__(name: str):
+    if name in __all__ and name != "HealthStatus":
+        from models import orm
+
+        return getattr(orm, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

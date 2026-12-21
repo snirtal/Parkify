@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Callable
 from datetime import datetime
 
-from models.orm import User
+from domain.entities import User
 from services.exceptions import ConflictError, ValidationError
 from services.passwords import PasswordHasherProtocol
 from services.results import UserAccount
 from services.support import IdFactory, run_in_transaction
+from services.unit_of_work import UnitOfWorkFactory
 
 logger = logging.getLogger("parkify.service.users")
 
@@ -34,7 +34,7 @@ class UserService:
 
     def __init__(
         self,
-        uow_factory: Callable,
+        uow_factory: UnitOfWorkFactory,
         ids: IdFactory,
         passwords: PasswordHasherProtocol,
         *,

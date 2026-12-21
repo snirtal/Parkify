@@ -6,48 +6,44 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from repositories.auth_sessions import AuthSessionRepository, SqlAlchemyAuthSessionRepository
+from repositories.auth_sessions import SqlAlchemyAuthSessionRepository
+from repositories.contracts import Repositories
 from repositories.facilities import (
-    FacilityRepository,
-    FacilitySettingsRepository,
     SqlAlchemyFacilityRepository,
     SqlAlchemyFacilitySettingsRepository,
 )
-from repositories.floors import FloorRepository, SqlAlchemyFloorRepository
-from repositories.gate_activities import GateActivityRepository, SqlAlchemyGateActivityRepository
-from repositories.reservations import ReservationRepository, SqlAlchemyReservationRepository
-from repositories.reservation_requests import (
-    ReservationRequestRepository,
-    SqlAlchemyReservationRequestRepository,
-)
-from repositories.sessions import ParkingSessionRepository, SqlAlchemyParkingSessionRepository
-from repositories.spots import ParkingSpotRepository, SqlAlchemyParkingSpotRepository
-from repositories.users import SqlAlchemyUserRepository, UserRepository
-from repositories.vehicles import VehicleRepository, SqlAlchemyVehicleRepository
-from repositories.zones import SqlAlchemyZoneRepository, ZoneRepository
+from repositories.floors import SqlAlchemyFloorRepository
+from repositories.gate_activities import SqlAlchemyGateActivityRepository
+from repositories.reservations import SqlAlchemyReservationRepository
+from repositories.reservation_requests import SqlAlchemyReservationRequestRepository
+from repositories.sessions import SqlAlchemyParkingSessionRepository
+from repositories.spots import SqlAlchemyParkingSpotRepository
+from repositories.users import SqlAlchemyUserRepository
+from repositories.vehicles import SqlAlchemyVehicleRepository
+from repositories.zones import SqlAlchemyZoneRepository
 
 
 @dataclass(frozen=True)
-class Repositories:
-    """The data-access objects for a single transaction."""
+class SqlAlchemyRepositories:
+    """Internal ORM repositories; wrap with DomainRepositoryFacade for services."""
 
-    facilities: FacilityRepository
-    settings: FacilitySettingsRepository
-    floors: FloorRepository
-    zones: ZoneRepository
-    spots: ParkingSpotRepository
-    vehicles: VehicleRepository
-    sessions: ParkingSessionRepository
-    reservations: ReservationRepository
-    reservation_requests: ReservationRequestRepository
-    gate_activities: GateActivityRepository
-    users: UserRepository
-    auth_sessions: AuthSessionRepository
+    facilities: SqlAlchemyFacilityRepository
+    settings: SqlAlchemyFacilitySettingsRepository
+    floors: SqlAlchemyFloorRepository
+    zones: SqlAlchemyZoneRepository
+    spots: SqlAlchemyParkingSpotRepository
+    vehicles: SqlAlchemyVehicleRepository
+    sessions: SqlAlchemyParkingSessionRepository
+    reservations: SqlAlchemyReservationRepository
+    reservation_requests: SqlAlchemyReservationRequestRepository
+    gate_activities: SqlAlchemyGateActivityRepository
+    users: SqlAlchemyUserRepository
+    auth_sessions: SqlAlchemyAuthSessionRepository
 
 
-def build_repositories(session: Session) -> Repositories:
+def build_repositories(session: Session) -> SqlAlchemyRepositories:
     """Inject one SQLAlchemy session into every repository."""
-    return Repositories(
+    return SqlAlchemyRepositories(
         facilities=SqlAlchemyFacilityRepository(session),
         settings=SqlAlchemyFacilitySettingsRepository(session),
         floors=SqlAlchemyFloorRepository(session),

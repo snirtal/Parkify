@@ -17,7 +17,7 @@ from models.orm import Facility, Floor, ParkingSpot, ParkingZone, Reservation, V
 from services.exceptions import ConflictError
 from services.factory import build_services
 from services.support import FixedClock, default_id
-from services.unit_of_work import SqlAlchemyUnitOfWork
+from repositories.unit_of_work import SqlAlchemyUnitOfWork
 
 FACILITY_ID = "facility-svc-conc"
 FLOOR_ID = "floor-svc-conc"
