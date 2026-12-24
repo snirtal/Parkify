@@ -15,6 +15,7 @@ export type ReservationActionResult = ActionResult
 export interface ParkingContextValue {
   status: LoadStatus
   error: string | null
+  refreshWarning: string | null
   submitting: boolean
   dataset: SmartParkingDataset
   reservations: ReservationItem[]

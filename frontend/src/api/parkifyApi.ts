@@ -88,20 +88,33 @@ function settingsFromDashboard(dashboard: ApiDashboard): ApiSettings {
 
 let inFlight = false
 
+export type CommitChangeResult =
+  | { ok: true; snapshot: FacilitySnapshot; refreshError: null }
+  | { ok: true; snapshot: null; refreshError: string }
+  | { ok: false; error: string }
+
 export async function commitChange(
   work: () => Promise<unknown>,
   granted: ReadonlySet<string> = permissionsForRole('admin'),
-): Promise<{ ok: true; snapshot: FacilitySnapshot } | { ok: false; error: string }> {
+): Promise<CommitChangeResult> {
   if (inFlight) {
     return { ok: false, error: 'Please wait for the current request to finish.' }
   }
   inFlight = true
   try {
-    await work()
-    return { ok: true, snapshot: await loadFacility(undefined, granted) }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'The request failed.'
-    return { ok: false, error: message }
+    try {
+      await work()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'The request failed.'
+      return { ok: false, error: message }
+    }
+    try {
+      return { ok: true, snapshot: await loadFacility(undefined, granted), refreshError: null }
+    } catch (error) {
+      const refreshError =
+        error instanceof Error ? error.message : 'The facility could not be refreshed.'
+      return { ok: true, snapshot: null, refreshError }
+    }
   } finally {
     inFlight = false
   }

@@ -12,7 +12,7 @@ export function MainLayout() {
 
   const isMobileMenuOpen = mobileOpenPath === location.pathname
   const { title, subtitle } = getRouteMeta(location.pathname)
-  const { status, error, reload } = useParkingState()
+  const { status, error, refreshWarning, reload } = useParkingState()
 
   useEffect(() => {
     if (!isMobileMenuOpen) return
@@ -65,7 +65,14 @@ export function MainLayout() {
               </button>
             </div>
           ) : (
-            <Outlet />
+            <>
+              {refreshWarning ? (
+                <div className="facility-refresh-warning" role="alert">
+                  <p>{refreshWarning}</p>
+                </div>
+              ) : null}
+              <Outlet />
+            </>
           )}
         </div>
       </main>

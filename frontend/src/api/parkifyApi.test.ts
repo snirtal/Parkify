@@ -281,10 +281,42 @@ describe('facility loading and mutations', () => {
     expect(before.reservations).toEqual([])
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.snapshot.reservations.map((item) => item.plateNumber)).toEqual(['API-200'])
+      expect(result.snapshot?.reservations.map((item) => item.plateNumber)).toEqual(['API-200'])
     }
     const refreshed = await loadFacility()
     expect(refreshed.reservations.map((item) => item.id)).toEqual(['res-new'])
+  })
+
+  it('keeps a successful mutation successful when the following reload fails', async () => {
+    installFetch()
+    await loadFacility()
+    let wrote = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url.endsWith('/reservations') && init?.method === 'POST') {
+          wrote = true
+          return json({ id: 'res-new' }, 201)
+        }
+        return json({ error: { code: 'unavailable', message: 'Refresh failed.' } }, 503)
+      }),
+    )
+    const result = await commitChange(() =>
+      createReservation({
+        plateNumber: 'API-200',
+        bayCode: 'P-210',
+        date: '2026-11-26',
+        startTime: '09:00',
+        endTime: '11:00',
+      }),
+    )
+    expect(wrote).toBe(true)
+    expect(result).toEqual({
+      ok: true,
+      snapshot: null,
+      refreshError: 'Refresh failed.',
+    })
   })
 
   it('rejects a second mutation while the first is still running', async () => {
@@ -338,7 +370,7 @@ describe('facility loading and mutations', () => {
     }
     const created = await commitChange(() => createReservation(draft))
     expect(created.ok).toBe(true)
-    if (!created.ok) return
+    if (!created.ok || !created.snapshot) return
     expect(created.snapshot.reservations[0]).toMatchObject({
       plateNumber: 'API-200',
       bayCode: 'P-210',
@@ -349,7 +381,7 @@ describe('facility loading and mutations', () => {
       updateReservation('res-new', { ...draft, plateNumber: 'API-201', endTime: '12:00' }),
     )
     expect(edited.ok).toBe(true)
-    if (!edited.ok) return
+    if (!edited.ok || !edited.snapshot) return
     expect(edited.snapshot.reservations[0]).toMatchObject({
       plateNumber: 'API-201',
       endTime: '12:00',
@@ -357,17 +389,17 @@ describe('facility loading and mutations', () => {
 
     const cancelled = await commitChange(() => cancelReservation('res-new'))
     expect(cancelled.ok).toBe(true)
-    if (!cancelled.ok) return
+    if (!cancelled.ok || !cancelled.snapshot) return
     expect(cancelled.snapshot.reservations[0]?.status).toBe('Cancelled')
 
     const entered = await commitChange(() => recordEntry('API-300', 'P-101'))
     expect(entered.ok).toBe(true)
-    if (!entered.ok) return
+    if (!entered.ok || !entered.snapshot) return
     expect(entered.snapshot.sessions.map((item) => item.plateNumber)).toContain('API-300')
 
     const exited = await commitChange(() => recordExit('API-300'))
     expect(exited.ok).toBe(true)
-    if (!exited.ok) return
+    if (!exited.ok || !exited.snapshot) return
     expect(exited.snapshot.sessions.map((item) => item.plateNumber)).not.toContain('API-300')
     expect(exited.snapshot.dataset.bays[0]?.code).toBe('P-204')
 
@@ -375,7 +407,7 @@ describe('facility loading and mutations', () => {
       saveSettings({ ...created.snapshot.settings, hourlyRate: 5 }),
     )
     expect(saved.ok).toBe(true)
-    if (!saved.ok) return
+    if (!saved.ok || !saved.snapshot) return
     expect(saved.snapshot.settings.hourlyRate).toBe(5)
     const refreshed = await loadFacility()
     expect(refreshed.settings.hourlyRate).toBe(5)

@@ -20,11 +20,25 @@ React, TypeScript, Vite, Three.js, Nginx, Python, Flask, SQLAlchemy, Alembic, JW
 
 ```mermaid
 flowchart LR
-  Frontend --> Controller --> Service --> Repository --> PostgreSQL
-  Simulator --> Controller
+  Frontend --> API["API Layer"] --> Business["Business Logic"] --> Data["Data Access Layer"] --> Database
+  Simulator --> API
 ```
 
-Controllers handle HTTP and permissions; services own business rules and transactions; repositories own SQLAlchemy queries. Injected unit-of-work factories and repository interfaces isolate data access. Replacing PostgreSQL would still require new persistence models, migrations, and transaction/locking behavior.
+- Frontend: renders the dashboard and sends user actions to the API.
+- API Layer: validates requests, checks permissions, and returns responses.
+- Business Logic: applies parking, reservation, and pricing rules.
+- Data Access Layer: maps domain objects to storage models and executes queries.
+- Database: stores application data in PostgreSQL.
+- Simulator: generates parking traffic through the API.
+
+Business logic uses persistence-independent domain objects. Changing database technology requires adapting persistence, migrations, and transaction guarantees, not rewriting business rules.
+
+## Architectural Decisions
+
+- SOLID: separate responsibilities (SRP), extend via adapters (OCP), preserve contract behavior (LSP), and keep interfaces focused (ISP).
+- Dependency Inversion (DIP): services depend on injected contracts, not SQLAlchemy implementations.
+- Repository Contracts: define storage operations using domain objects rather than ORM models.
+- Unit of Work: groups related changes into one transaction, committing on success and rolling back on failure.
 
 ## Quickstart
 
